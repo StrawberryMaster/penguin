@@ -1,5 +1,13 @@
 const BRAND_PENGUIN = 'penguin';
 const BRAND_OXFORD = 'oxford';
+const BRAND_NYRB = 'nyrb';
+
+const defaultNYRBColors = {
+    background: '#F4ECEB',
+    border: '#8A1233',
+    title: '#8A1233',
+    author: '#1C5D80'
+};
 
 const config = {
     canvas: {
@@ -40,6 +48,21 @@ const config = {
             authorPosition: { align: 'left', x: Math.round(500 / 12.25), y: 568 },
             titlePosition: { align: 'left', x: Math.round(500 / 12.25), y: 602 },
             subtitlePosition: { align: 'left', x: Math.round(500 / 12.25), y: 630 }
+        },
+        [BRAND_NYRB]: {
+            authorFont: {
+                small: "16px 'Title', sans-serif",
+                medium: "18px 'Title', sans-serif",
+                large: "20px 'Title', sans-serif"
+            },
+            titleFont: "22px 'Banner', sans-serif",
+            subtitleFont: "13px 'Title', sans-serif",
+            authorColor: '#1C5D80',
+            titleColor: '#8A1233',
+            subtitleColor: '#8A1233',
+            authorPosition: { align: 'center', x: 250, y: 650 },
+            titlePosition: { align: 'center', x: 250, y: 685 },
+            subtitlePosition: { align: 'center', x: 250, y: 710 }
         }
     }
 };
@@ -51,6 +74,7 @@ const state = {
     templateImg: new Image(),
     originalFit: { x: 0, y: 0, width: 0, height: 0 },
     transform: { scale: 1.0, panX: 0, panY: 0 },
+    nyrbColors: { ...defaultNYRBColors },
     isTemplateLoaded: false,
     isPhotoLoaded: false,
     activePhotoObjectURL: null
@@ -101,6 +125,7 @@ let textRenderFrameId = null;
 function queueTextRender() {
     if (textRenderFrameId) return;
     textRenderFrameId = requestAnimationFrame(() => {
+        if (state.brand === BRAND_NYRB) drawTemplate();
         updateText();
         textRenderFrameId = null;
     });
@@ -201,6 +226,200 @@ function drawSubtitle(subtitle, context = ctx.main, scale = 1) {
     );
 }
 
+function wrapCanvasText(context, text, maxWidth) {
+    if (!text) return [];
+    const words = text.trim().split(/\s+/);
+    const lines = [];
+    let line = '';
+
+    words.forEach(word => {
+        const candidate = line ? `${line} ${word}` : word;
+        if (context.measureText(candidate).width <= maxWidth) {
+            line = candidate;
+            return;
+        }
+
+        if (line) {
+            lines.push(line);
+            line = '';
+        }
+
+        let fragment = '';
+        for (const character of word) {
+            if (fragment && context.measureText(fragment + character).width > maxWidth) {
+                lines.push(fragment);
+                fragment = character;
+            } else {
+                fragment += character;
+            }
+        }
+        line = fragment;
+    });
+
+    if (line) lines.push(line);
+    return lines;
+}
+
+function splitNYRBCredit(text) {
+    const value = text.trim();
+    const match = value.match(/^(.*?\bby)\s*(.*)$/i);
+    if (!match || !match[1].trim()) {
+        return { label: value, name: '' };
+    }
+
+    return {
+        label: match[1].trim(),
+        name: match[2].trim()
+    };
+}
+
+function getNYRBLayout(context) {
+    const { author, title, subtitle } = getInputValues();
+    const width = 290;
+    const contentWidth = width - 40;
+    const titleFont = "700 22px 'Banner', 'FuturaPT-Heavy', sans-serif";
+    const creditFont = "600 13px 'Title', sans-serif";
+    const creditNameFont = "700 14px 'Title', sans-serif";
+    const authorFont = "500 18px 'Title', sans-serif";
+    const credit = splitNYRBCredit(subtitle);
+
+    context.save();
+    context.font = titleFont;
+    const titleLines = wrapCanvasText(context, title.trim().toLocaleUpperCase(), contentWidth);
+    context.font = authorFont;
+    const authorLines = wrapCanvasText(context, author.trim().toLocaleUpperCase(), contentWidth);
+    context.font = creditFont;
+    const creditLabelLines = wrapCanvasText(context, credit.label.toLocaleUpperCase(), contentWidth);
+    context.font = creditNameFont;
+    const creditNameLines = wrapCanvasText(context, credit.name.toLocaleUpperCase(), contentWidth);
+    context.restore();
+
+    const titleHeight = titleLines.length * 27;
+    const titleAuthorGap = titleLines.length && authorLines.length ? 6 : 0;
+    const authorHeight = authorLines.length * 22;
+    const creditLabelHeight = creditLabelLines.length * 17;
+    const creditNameGap = creditNameLines.length ? 2 : 0;
+    const creditNameHeight = creditNameLines.length * 19;
+    const contentHeight = titleHeight + titleAuthorGap + authorHeight + 27 +
+        creditLabelHeight + creditNameGap + creditNameHeight;
+    const naturalHeight = 34 + contentHeight;
+    const height = Math.max(134, naturalHeight);
+    const contentOffset = (height - naturalHeight) / 2;
+    const top = Math.max(30, Math.min(config.canvas.height - height - 30, 285 - height / 2));
+    let cursor = top + 17 + contentOffset;
+    const titleBaselines = titleLines.map(() => {
+        cursor += 22;
+        const baseline = cursor;
+        cursor += 5;
+        return baseline;
+    });
+
+    if (titleAuthorGap) cursor += titleAuthorGap;
+    const authorBaselines = authorLines.map(() => {
+        cursor += 17;
+        const baseline = cursor;
+        cursor += 5;
+        return baseline;
+    });
+
+    cursor += 13;
+    const dividerY = cursor;
+    cursor += 14;
+    const creditLabelBaselines = creditLabelLines.map(() => {
+        cursor += 13;
+        const baseline = cursor;
+        cursor += 4;
+        return baseline;
+    });
+
+    if (creditNameGap) cursor += creditNameGap;
+    const creditNameBaselines = creditNameLines.map(() => {
+        cursor += 14;
+        const baseline = cursor;
+        cursor += 5;
+        return baseline;
+    });
+
+    return {
+        width,
+        height,
+        x: (config.canvas.width - width) / 2,
+        top,
+        titleLines,
+        titleBaselines,
+        authorLines,
+        authorBaselines,
+        creditLabelLines,
+        creditLabelBaselines,
+        creditNameLines,
+        creditNameBaselines,
+        dividerY,
+        titleFont,
+        creditFont,
+        creditNameFont,
+        authorFont
+    };
+}
+
+function drawNYRBFrame(context, scale) {
+    if (!context) return;
+    const layout = getNYRBLayout(context);
+    const x = layout.x * scale;
+    const top = layout.top * scale;
+    const width = layout.width * scale;
+    const height = layout.height * scale;
+
+    if (!state.isPhotoLoaded) {
+        context.fillStyle = state.nyrbColors.background;
+        context.fillRect(0, 0, config.canvas.width * scale, config.canvas.height * scale);
+    }
+
+    context.fillStyle = state.nyrbColors.background;
+    context.strokeStyle = state.nyrbColors.border;
+    context.lineWidth = 2 * scale;
+    context.fillRect(x, top, width, height);
+    context.strokeRect(x, top, width, height);
+}
+
+function drawNYRBText(context, scale) {
+    const layout = getNYRBLayout(context);
+    const centerX = config.canvas.width / 2;
+    context.save();
+    context.scale(scale, scale);
+    context.textAlign = 'center';
+    context.textBaseline = 'alphabetic';
+    context.fillStyle = state.nyrbColors.title;
+    context.font = layout.titleFont;
+    layout.titleLines.forEach((line, index) => {
+        context.fillText(line, centerX, layout.titleBaselines[index]);
+    });
+
+    context.font = layout.authorFont;
+    context.fillStyle = state.nyrbColors.author;
+    layout.authorLines.forEach((line, index) => {
+        context.fillText(line, centerX, layout.authorBaselines[index]);
+    });
+
+    context.strokeStyle = state.nyrbColors.border;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(layout.x + 24, layout.dividerY);
+    context.lineTo(layout.x + layout.width - 24, layout.dividerY);
+    context.stroke();
+
+    context.font = layout.creditFont;
+    context.fillStyle = state.nyrbColors.border;
+    layout.creditLabelLines.forEach((line, index) => {
+        context.fillText(line, centerX, layout.creditLabelBaselines[index]);
+    });
+
+    context.font = layout.creditNameFont;
+    layout.creditNameLines.forEach((line, index) => {
+        context.fillText(line, centerX, layout.creditNameBaselines[index]);
+    });
+    context.restore();
+}
+
 function drawTemplate(context = ctx.bg, scale = 1, clear = true) {
     if (!context) return;
 
@@ -210,7 +429,9 @@ function drawTemplate(context = ctx.bg, scale = 1, clear = true) {
 
     context.save();
 
-    if (state.brand === BRAND_PENGUIN) {
+    if (state.brand === BRAND_NYRB) {
+        drawNYRBFrame(context, scale);
+    } else if (state.brand === BRAND_PENGUIN) {
         context.fillStyle = '#000000';
         context.fillRect(0, Math.round(533 * scale), config.canvas.width * scale, (config.canvas.height - 533) * scale);
 
@@ -310,11 +531,80 @@ function updateText(context = ctx.main, scale = 1, clear = true) {
     }
 
     if (state.brand) {
+        if (state.brand === BRAND_NYRB) {
+            drawNYRBText(context, scale);
+            return;
+        }
+
         const { author, title, subtitle } = getInputValues();
         drawAuthor(author, context, scale);
         drawTitle(title, context, scale);
         drawSubtitle(subtitle, context, scale);
     }
+}
+
+function syncNYRBColorControl(colorName) {
+    const colorInput = document.getElementById(`nyrb_${colorName}_color`);
+    const hexInput = document.querySelector(`.nyrb-hex-input[data-color-id="nyrb_${colorName}_color"]`);
+    if (colorInput) colorInput.value = state.nyrbColors[colorName];
+    if (hexInput) {
+        hexInput.value = state.nyrbColors[colorName].toUpperCase();
+        hexInput.setCustomValidity('');
+    }
+}
+
+function updateNYRBColor(colorName, color) {
+    state.nyrbColors[colorName] = color.toUpperCase();
+    syncNYRBColorControl(colorName);
+    queueTextRender();
+}
+
+function hslToHex(hue, saturation, lightness) {
+    const h = ((hue % 360) + 360) % 360;
+    const s = saturation / 100;
+    const l = lightness / 100;
+    const chroma = (1 - Math.abs(2 * l - 1)) * s;
+    const x = chroma * (1 - Math.abs((h / 60) % 2 - 1));
+    const match = l - chroma / 2;
+    const channels = h < 60 ? [chroma, x, 0]
+        : h < 120 ? [x, chroma, 0]
+            : h < 180 ? [0, chroma, x]
+                : h < 240 ? [0, x, chroma]
+                    : h < 300 ? [x, 0, chroma]
+                        : [chroma, 0, x];
+
+    return `#${channels.map(channel =>
+        Math.round((channel + match) * 255).toString(16).padStart(2, '0')
+    ).join('')}`.toUpperCase();
+}
+
+function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function generateNYRBPalette() {
+    const hue = Math.random() * 360;
+    const authorHue = hue + [30, 150, 210, 330][Math.floor(Math.random() * 4)];
+    const darkLabel = Math.random() < 0.3;
+    const labelHue = hue + randomBetween(-16, 16);
+    const labelSaturation = darkLabel ? randomBetween(38, 58) : randomBetween(12, 32);
+    const labelLightness = darkLabel ? randomBetween(11, 20) : randomBetween(91, 97);
+    const textLightness = darkLabel ? randomBetween(74, 88) : randomBetween(18, 25);
+    const textSaturation = randomBetween(48, 76);
+    const authorLightness = darkLabel ? randomBetween(72, 87) : randomBetween(18, 25);
+
+    return {
+        background: hslToHex(labelHue, labelSaturation, labelLightness),
+        border: hslToHex(hue, textSaturation, textLightness),
+        title: hslToHex(hue, textSaturation, textLightness),
+        author: hslToHex(authorHue, randomBetween(42, 70), authorLightness)
+    };
+}
+
+function randomizeNYRBPalette() {
+    state.nyrbColors = generateNYRBPalette();
+    Object.keys(state.nyrbColors).forEach(syncNYRBColorControl);
+    queueTextRender();
 }
 
 function switchBrand(brandName) {
@@ -326,7 +616,7 @@ function switchBrand(brandName) {
 
     if (ctx.bg) ctx.bg.clearRect(0, 0, config.canvas.width, config.canvas.height);
 
-    if (brandName === BRAND_PENGUIN || brandName === BRAND_OXFORD) {
+    if (brandName === BRAND_PENGUIN || brandName === BRAND_OXFORD || brandName === BRAND_NYRB) {
         state.isTemplateLoaded = true;
         drawTemplate();
     } else {
@@ -334,6 +624,9 @@ function switchBrand(brandName) {
     }
 
     state.authorColor = getBrandConfig().authorColor;
+    if (state.isPhotoLoaded) {
+        fitImageProportionally(state.coverPhoto.naturalWidth, state.coverPhoto.naturalHeight);
+    }
     updateText();
 }
 
@@ -435,7 +728,7 @@ function fitImageProportionally(imgWidth, imgHeight) {
     if (imgWidth <= 0 || imgHeight <= 0) return;
 
     const targetWidth = config.canvas.width;
-    const targetPhotoHeight = config.photoArea.height;
+    const targetPhotoHeight = state.brand === BRAND_NYRB ? config.canvas.height : config.photoArea.height;
     const targetPhotoYOffset = config.photoArea.yOffset;
 
     const imageRatio = imgWidth / imgHeight;
@@ -762,11 +1055,42 @@ function initEventListeners() {
         btn.addEventListener('click', () => changeAuthorColor(btn.dataset.color));
     });
 
+    elements.nyrbColorInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            const colorName = input.id.replace(/^nyrb_/, '').replace(/_color$/, '');
+            updateNYRBColor(colorName, input.value);
+        });
+    });
+
+    elements.nyrbHexInputs.forEach(input => {
+        const colorName = input.dataset.colorId.replace(/^nyrb_/, '').replace(/_color$/, '');
+        input.addEventListener('input', () => {
+            const value = input.value.trim();
+            if (/^#?[0-9a-f]{6}$/i.test(value)) {
+                input.setCustomValidity('');
+                updateNYRBColor(colorName, value.startsWith('#') ? value : `#${value}`);
+            } else {
+                input.setCustomValidity('Enter a six-digit hex color, such as #AABBCC.');
+            }
+        });
+        input.addEventListener('change', () => {
+            if (input.validity.customError) {
+                showNotification('Please enter a valid six-digit hex color.');
+                syncNYRBColorControl(colorName);
+            }
+        });
+    });
+
+    if (elements.randomizeNYRBColors) {
+        elements.randomizeNYRBColors.addEventListener('click', randomizeNYRBPalette);
+    }
+
     const handleTextInput = (e) => {
         if (e.target.tagName === 'INPUT') queueTextRender();
     };
     if (elements.penguinInputs) elements.penguinInputs.addEventListener('input', handleTextInput);
     if (elements.oxfordInputs) elements.oxfordInputs.addEventListener('input', handleTextInput);
+    if (elements.nyrbInputs) elements.nyrbInputs.addEventListener('input', handleTextInput);
 
     if (elements.downloadButton) elements.downloadButton.addEventListener('click', downloadCanvas);
 
@@ -826,7 +1150,11 @@ function init() {
         brandButtons: document.querySelectorAll('.brand-button'),
         penguinInputs: document.getElementById('penguin-inputs'),
         oxfordInputs: document.getElementById('oxford-inputs'),
+        nyrbInputs: document.getElementById('nyrb-inputs'),
         colorButtons: document.querySelectorAll('#penguin-inputs .color-button'),
+        nyrbColorInputs: document.querySelectorAll('#nyrb-inputs input[type="color"]'),
+        nyrbHexInputs: document.querySelectorAll('#nyrb-inputs .nyrb-hex-input'),
+        randomizeNYRBColors: document.getElementById('randomize-nyrb-colors'),
         exportSize: document.getElementById('export_size'),
 
         // pre-cached inputs
@@ -840,6 +1168,11 @@ function init() {
                 author: document.getElementById('oxford_author'),
                 title: document.getElementById('oxford_title'),
                 subtitle: document.getElementById('oxford_subtitle')
+            },
+            [BRAND_NYRB]: {
+                author: document.getElementById('nyrb_author'),
+                title: document.getElementById('nyrb_title'),
+                subtitle: document.getElementById('nyrb_subtitle')
             }
         }
     };

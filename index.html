@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <title>quibble</title>
     <meta name="description"
-        content="Generate book covers in the style of Penguin, Oxford's World Classics, and others.">
+        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="author" content="StrawberryMaster">
@@ -15,7 +15,7 @@
     <meta property="og:url" content="https://strawberrymaster.github.io/penguin/">
     <meta property="og:title" content="quibble">
     <meta property="og:description"
-        content="Generate book covers in the style of Penguin, Oxford's World Classics, and others.">
+        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.">
     <meta property="og:image" content="https://i.pinimg.com/736x/90/dd/72/90dd725a144c3bbc66d81d5114f4f68a.jpg">
     <meta property="og:image:alt" content="quibble book cover generator">
     <meta property="og:site_name" content="quibble">
@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="quibble, the book cover generator">
     <meta name="twitter:description"
-        content="Generate book covers in the style of Penguin, Oxford's World Classics, and others.">
+        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.">
     <meta name="twitter:image" content="https://i.pinimg.com/736x/90/dd/72/90dd725a144c3bbc66d81d5114f4f68a.jpg">
     <meta name="twitter:image:alt" content="quibble book cover generator">
 
@@ -216,6 +216,7 @@
                         <h2 id="brand-heading">Select brand</h2>
                         <button class="brand-button" data-brand="penguin" type="button">Penguin</button>
                         <button class="brand-button" data-brand="oxford" type="button">Oxford</button>
+                        <button class="brand-button" data-brand="nyrb" type="button">NYRB</button>
                     </section>
 
                     <!-- Brand-Specific Inputs -->
@@ -254,6 +255,54 @@
                         <div class="input-container">
                             <input type="text" id="oxford_subtitle" placeholder=" ">
                             <label class="input-label" for="oxford_subtitle">Subtitle (optional)</label>
+                        </div>
+                    </section>
+
+                    <section id="nyrb-inputs" class="brand-inputs panel" aria-labelledby="nyrb-heading">
+                        <h2 id="nyrb-heading">NYRB details</h2>
+                        <div class="input-container">
+                            <input type="text" id="nyrb_title" placeholder=" ">
+                            <label class="input-label" for="nyrb_title">Title</label>
+                        </div>
+                        <div class="input-container">
+                            <input type="text" id="nyrb_author" placeholder=" ">
+                            <label class="input-label" for="nyrb_author">Author</label>
+                        </div>
+                        <div class="input-container">
+                            <input type="text" id="nyrb_subtitle" placeholder=" ">
+                            <label class="input-label" for="nyrb_subtitle">Credit / subtitle (optional)</label>
+                        </div>
+                        <p class="nyrb-credit-hint">Enter credits like “Introduction by Name”, and the name will appear on its own line.</p>
+
+                        <div class="nyrb-palette-heading">
+                            <p>Cover colors</p>
+                            <button id="randomize-nyrb-colors" class="control-button" type="button">Randomize palette</button>
+                        </div>
+                        <div class="nyrb-color-controls">
+                            <label class="nyrb-color-control" for="nyrb_background_color">
+                                <span>Label</span>
+                                <input type="color" id="nyrb_background_color" value="#F4ECEB">
+                                <input type="text" class="nyrb-hex-input" data-color-id="nyrb_background_color"
+                                    value="#F4ECEB" maxlength="7" spellcheck="false" aria-label="Label color hex">
+                            </label>
+                            <label class="nyrb-color-control" for="nyrb_border_color">
+                                <span>Border</span>
+                                <input type="color" id="nyrb_border_color" value="#8A1233">
+                                <input type="text" class="nyrb-hex-input" data-color-id="nyrb_border_color"
+                                    value="#8A1233" maxlength="7" spellcheck="false" aria-label="Border color hex">
+                            </label>
+                            <label class="nyrb-color-control" for="nyrb_title_color">
+                                <span>Title</span>
+                                <input type="color" id="nyrb_title_color" value="#8A1233">
+                                <input type="text" class="nyrb-hex-input" data-color-id="nyrb_title_color"
+                                    value="#8A1233" maxlength="7" spellcheck="false" aria-label="Title color hex">
+                            </label>
+                            <label class="nyrb-color-control" for="nyrb_author_color">
+                                <span>Author</span>
+                                <input type="color" id="nyrb_author_color" value="#1C5D80">
+                                <input type="text" class="nyrb-hex-input" data-color-id="nyrb_author_color"
+                                    value="#1C5D80" maxlength="7" spellcheck="false" aria-label="Author color hex">
+                            </label>
                         </div>
                     </section>
 

@@ -13,4 +13,4 @@
  <img src="https://img.shields.io/github/languages/code-size/StrawberryMaster/penguin?style=flat-square" alt="Code Size">
 </p>
 
-A web-based tool that allows you to create custom book covers in the style of Penguin Classics and Oxford World Classics.
+A web-based tool that allows you to create custom book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.
