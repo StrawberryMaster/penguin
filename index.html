@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <title>quibble</title>
     <meta name="description"
-        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.">
+        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, Princeton Legacy Library, and more.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="author" content="StrawberryMaster">
@@ -15,7 +15,7 @@
     <meta property="og:url" content="https://strawberrymaster.github.io/penguin/">
     <meta property="og:title" content="quibble">
     <meta property="og:description"
-        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.">
+        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, Princeton Legacy Library, and more.">
     <meta property="og:image" content="https://i.pinimg.com/736x/90/dd/72/90dd725a144c3bbc66d81d5114f4f68a.jpg">
     <meta property="og:image:alt" content="quibble book cover generator">
     <meta property="og:site_name" content="quibble">
@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="quibble, the book cover generator">
     <meta name="twitter:description"
-        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and more.">
+        content="Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, Princeton Legacy Library, and more.">
     <meta name="twitter:image" content="https://i.pinimg.com/736x/90/dd/72/90dd725a144c3bbc66d81d5114f4f68a.jpg">
     <meta name="twitter:image:alt" content="quibble book cover generator">
 
@@ -57,7 +57,7 @@
         "@id": "https://strawberrymaster.github.io/penguin/#webpage",
         "url": "https://strawberrymaster.github.io/penguin/",
         "name": "quibble, the book cover generator",
-        "description": "Generate book covers inspired by classic publishing designs, including Penguin and Oxford-style editions.",
+        "description": "Generate book covers inspired by Penguin Classics, Oxford World Classics, New York Review Books, and Princeton Legacy Library.",
         "isPartOf": {
             "@id": "https://strawberrymaster.github.io/penguin/#website"
         },
@@ -87,12 +87,14 @@
             "https://bsky.app/profile/opapeldetrouxa.neocities.org",
             "https://x.com/opapeldetrouxa"
         ]
-        }
+        },
         "featureList": [
             "Upload a custom image",
             "Adjust image zoom and position",
             "Create Penguin-style book covers",
             "Create Oxford-style book covers",
+            "Create New York Review Books-inspired covers",
+            "Create Princeton Legacy Library-inspired covers",
             "Customize author and title information",
             "Export covers at multiple resolutions"
         ]
@@ -217,6 +219,7 @@
                         <button class="brand-button" data-brand="penguin" type="button">Penguin</button>
                         <button class="brand-button" data-brand="oxford" type="button">Oxford</button>
                         <button class="brand-button" data-brand="nyrb" type="button">NYRB</button>
+                        <button class="brand-button" data-brand="princeton" type="button">Princeton</button>
                     </section>
 
                     <!-- Brand-Specific Inputs -->
@@ -303,6 +306,27 @@
                                 <input type="text" class="nyrb-hex-input" data-color-id="nyrb_author_color"
                                     value="#1C5D80" maxlength="7" spellcheck="false" aria-label="Author color hex">
                             </label>
+                        </div>
+                    </section>
+
+                    <section id="princeton-inputs" class="brand-inputs panel" aria-labelledby="princeton-heading">
+                        <h2 id="princeton-heading">Princeton Legacy Library details</h2>
+                        <p class="princeton-hint">This design uses color bands; uploaded cover images are hidden.</p>
+                        <div class="input-container">
+                            <input type="text" id="princeton_author" placeholder=" ">
+                            <label class="input-label" for="princeton_author">Author</label>
+                        </div>
+                        <div class="input-container">
+                            <input type="text" id="princeton_coauthor" placeholder=" ">
+                            <label class="input-label" for="princeton_coauthor">Additional author (optional)</label>
+                        </div>
+                        <div class="input-container">
+                            <input type="text" id="princeton_title" placeholder=" ">
+                            <label class="input-label" for="princeton_title">Title</label>
+                        </div>
+                        <div class="input-container">
+                            <input type="text" id="princeton_subtitle" placeholder=" ">
+                            <label class="input-label" for="princeton_subtitle">Subtitle (optional)</label>
                         </div>
                     </section>
 

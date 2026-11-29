@@ -368,6 +368,13 @@ select {
     text-align: left;
 }
 
+.princeton-hint {
+    margin: -4px 0 12px;
+    color: #6b7280;
+    font-size: 11px;
+    text-align: left;
+}
+
 .nyrb-palette-heading .control-button {
     margin: 0;
     padding: 7px 10px;

@@ -1,6 +1,7 @@
 const BRAND_PENGUIN = 'penguin';
 const BRAND_OXFORD = 'oxford';
 const BRAND_NYRB = 'nyrb';
+const BRAND_PRINCETON = 'princeton';
 
 const defaultNYRBColors = {
     background: '#F4ECEB',
@@ -63,6 +64,21 @@ const config = {
             authorPosition: { align: 'center', x: 250, y: 650 },
             titlePosition: { align: 'center', x: 250, y: 685 },
             subtitlePosition: { align: 'center', x: 250, y: 710 }
+        },
+        [BRAND_PRINCETON]: {
+            authorFont: {
+                small: "18px 'Capitolium', serif",
+                medium: "20px 'Capitolium', serif",
+                large: "22px 'Capitolium', serif"
+            },
+            titleFont: "36px 'Capitolium', serif",
+            subtitleFont: "19px 'MrsEavesItalic', serif",
+            authorColor: '#292018',
+            titleColor: '#292018',
+            subtitleColor: '#292018',
+            authorPosition: { align: 'left', x: 22, y: 170 },
+            titlePosition: { align: 'left', x: 22, y: 250 },
+            subtitlePosition: { align: 'left', x: 22, y: 340 }
         }
     }
 };
@@ -150,6 +166,7 @@ function getInputValues() {
     if (!brandInputs) return { author: '', title: '', subtitle: '' };
     return {
         author: brandInputs.author?.value || '',
+        coauthor: brandInputs.coauthor?.value || '',
         title: brandInputs.title?.value || '',
         subtitle: brandInputs.subtitle?.value || ''
     };
@@ -420,6 +437,88 @@ function drawNYRBText(context, scale) {
     context.restore();
 }
 
+function getPrincetonLayout(context) {
+    const { author, coauthor, title, subtitle } = getInputValues();
+    const titleFont = "38px 'Capitolium', serif";
+    const authorFont = "18px 'Capitolium', serif";
+    const subtitleFont = "21px 'MrsEavesItalic', serif";
+    const contentWidth = config.canvas.width - 44;
+
+    context.save();
+    context.font = authorFont;
+    const authorLines = [author, coauthor].filter(Boolean).flatMap(name =>
+        wrapCanvasText(context, name.trim().toLocaleUpperCase(), contentWidth)
+    );
+    context.font = titleFont;
+    const titleLines = wrapCanvasText(context, title.trim(), 350);
+    context.font = subtitleFont;
+    const subtitleLines = wrapCanvasText(context, subtitle.trim(), 270);
+    context.restore();
+
+    const authorLineHeight = 24;
+    const authorStartY = 184 - Math.max(0, authorLines.length - 1) * authorLineHeight;
+    const titleStartY = 250;
+    const subtitleStartY = titleStartY + Math.max(1, titleLines.length) * 43;
+
+    return {
+        authorLines,
+        authorStartY,
+        authorLineHeight,
+        authorFont,
+        titleLines,
+        titleStartY,
+        titleFont,
+        subtitleLines,
+        subtitleStartY,
+        subtitleFont
+    };
+}
+
+function drawPrincetonTemplate(context, scale) {
+    context.fillStyle = '#C3CAD2';
+    context.fillRect(0, 0, config.canvas.width * scale, 204 * scale);
+    context.fillStyle = '#C6B89C';
+    context.fillRect(0, 204 * scale, config.canvas.width * scale, 362 * scale);
+    context.fillStyle = '#FFB13D';
+    context.fillRect(0, 566 * scale, config.canvas.width * scale, 209 * scale);
+
+    context.save();
+    context.scale(scale, scale);
+    context.fillStyle = '#FFFFFF';
+    context.font = "38px 'Capitolium', serif";
+    context.textBaseline = 'alphabetic';
+    context.fillText('P', 18, 733);
+    context.fillStyle = '#35261C';
+    context.font = "11px 'Capitolium', serif";
+    context.fillText('PRINCETON LEGACY LIBRARY', 60, 718);
+    context.restore();
+}
+
+function drawPrincetonText(context, scale) {
+    const layout = getPrincetonLayout(context);
+    context.save();
+    context.scale(scale, scale);
+    context.fillStyle = '#292018';
+    context.textAlign = 'left';
+    context.textBaseline = 'alphabetic';
+
+    context.font = layout.authorFont;
+    layout.authorLines.forEach((line, index) => {
+        context.fillText(line, 22, layout.authorStartY + index * layout.authorLineHeight);
+    });
+
+    context.font = layout.titleFont;
+    layout.titleLines.forEach((line, index) => {
+        context.fillText(line, 22, layout.titleStartY + index * 43);
+    });
+
+    context.font = layout.subtitleFont;
+    layout.subtitleLines.forEach((line, index) => {
+        context.fillText(line, 22, layout.subtitleStartY + index * 25);
+    });
+    context.restore();
+}
+
 function drawTemplate(context = ctx.bg, scale = 1, clear = true) {
     if (!context) return;
 
@@ -431,6 +530,8 @@ function drawTemplate(context = ctx.bg, scale = 1, clear = true) {
 
     if (state.brand === BRAND_NYRB) {
         drawNYRBFrame(context, scale);
+    } else if (state.brand === BRAND_PRINCETON) {
+        drawPrincetonTemplate(context, scale);
     } else if (state.brand === BRAND_PENGUIN) {
         context.fillStyle = '#000000';
         context.fillRect(0, Math.round(533 * scale), config.canvas.width * scale, (config.canvas.height - 533) * scale);
@@ -535,6 +636,10 @@ function updateText(context = ctx.main, scale = 1, clear = true) {
             drawNYRBText(context, scale);
             return;
         }
+        if (state.brand === BRAND_PRINCETON) {
+            drawPrincetonText(context, scale);
+            return;
+        }
 
         const { author, title, subtitle } = getInputValues();
         drawAuthor(author, context, scale);
@@ -616,7 +721,8 @@ function switchBrand(brandName) {
 
     if (ctx.bg) ctx.bg.clearRect(0, 0, config.canvas.width, config.canvas.height);
 
-    if (brandName === BRAND_PENGUIN || brandName === BRAND_OXFORD || brandName === BRAND_NYRB) {
+    if (brandName === BRAND_PENGUIN || brandName === BRAND_OXFORD ||
+        brandName === BRAND_NYRB || brandName === BRAND_PRINCETON) {
         state.isTemplateLoaded = true;
         drawTemplate();
     } else {
@@ -1091,6 +1197,7 @@ function initEventListeners() {
     if (elements.penguinInputs) elements.penguinInputs.addEventListener('input', handleTextInput);
     if (elements.oxfordInputs) elements.oxfordInputs.addEventListener('input', handleTextInput);
     if (elements.nyrbInputs) elements.nyrbInputs.addEventListener('input', handleTextInput);
+    if (elements.princetonInputs) elements.princetonInputs.addEventListener('input', handleTextInput);
 
     if (elements.downloadButton) elements.downloadButton.addEventListener('click', downloadCanvas);
 
@@ -1108,7 +1215,8 @@ function initEventListeners() {
         document.fonts.forEach(font => font.load());
 
         document.fonts.addEventListener('loadingdone', () => {
-            if (state.brand === BRAND_PENGUIN || state.brand === BRAND_OXFORD) {
+            if (state.brand === BRAND_PENGUIN || state.brand === BRAND_OXFORD ||
+                state.brand === BRAND_NYRB || state.brand === BRAND_PRINCETON) {
                 drawTemplate();
                 updateText();
             }
@@ -1151,6 +1259,7 @@ function init() {
         penguinInputs: document.getElementById('penguin-inputs'),
         oxfordInputs: document.getElementById('oxford-inputs'),
         nyrbInputs: document.getElementById('nyrb-inputs'),
+        princetonInputs: document.getElementById('princeton-inputs'),
         colorButtons: document.querySelectorAll('#penguin-inputs .color-button'),
         nyrbColorInputs: document.querySelectorAll('#nyrb-inputs input[type="color"]'),
         nyrbHexInputs: document.querySelectorAll('#nyrb-inputs .nyrb-hex-input'),
@@ -1173,6 +1282,12 @@ function init() {
                 author: document.getElementById('nyrb_author'),
                 title: document.getElementById('nyrb_title'),
                 subtitle: document.getElementById('nyrb_subtitle')
+            },
+            [BRAND_PRINCETON]: {
+                author: document.getElementById('princeton_author'),
+                coauthor: document.getElementById('princeton_coauthor'),
+                title: document.getElementById('princeton_title'),
+                subtitle: document.getElementById('princeton_subtitle')
             }
         }
     };
