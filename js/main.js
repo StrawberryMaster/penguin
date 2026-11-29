@@ -2,6 +2,7 @@ const BRAND_PENGUIN = 'penguin';
 const BRAND_OXFORD = 'oxford';
 const BRAND_NYRB = 'nyrb';
 const BRAND_PRINCETON = 'princeton';
+const PENGUIN_STYLE_MODERN = 'modern';
 
 const defaultNYRBColors = {
     background: '#F4ECEB',
@@ -85,6 +86,7 @@ const config = {
 
 const state = {
     brand: '',
+    penguinStyle: 'classics',
     authorColor: '',
     coverPhoto: new Image(),
     templateImg: new Image(),
@@ -196,6 +198,21 @@ function updateBrandUI(brandName) {
     document.querySelectorAll('.brand-inputs').forEach(div => {
         div.style.display = div.id === `${brandName}-inputs` ? 'block' : 'none';
     });
+
+    updatePenguinStyleUI();
+}
+
+function updatePenguinStyleUI() {
+    elements.penguinStyleButtons?.forEach(button => {
+        const selected = button.dataset.style === state.penguinStyle;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+    });
+
+    const classicsControls = document.querySelector('.penguin-classics-controls');
+    if (classicsControls) {
+        classicsControls.hidden = state.penguinStyle === PENGUIN_STYLE_MODERN;
+    }
 }
 
 function drawAuthor(author, context = ctx.main, scale = 1) {
@@ -519,6 +536,115 @@ function drawPrincetonText(context, scale) {
     context.restore();
 }
 
+function getModernPenguinLayout(context) {
+    const { author, title, subtitle } = getInputValues();
+    const fontFamily = "'TeXGyreAdventorRegular', 'FuturaPTW01-Book', 'FuturaStd-Medium', sans-serif";
+    const maxWidth = config.canvas.width - 40;
+
+    context.save();
+    const fitTextBlock = (text, maxSize, minSize, maxLines) => {
+        let fontSize = minSize;
+        let lines = [];
+
+        for (let size = maxSize; size >= minSize; size--) {
+            context.font = `${size}px ${fontFamily}`;
+            lines = wrapCanvasText(context, text.trim(), maxWidth);
+            fontSize = size;
+            if (lines.length <= maxLines) break;
+        }
+
+        return { lines, font: `${fontSize}px ${fontFamily}`, fontSize };
+    };
+
+    const authorBlock = fitTextBlock(author, 100, 56, 3);
+    const titleBlock = fitTextBlock(title, 72, 42, 3);
+    const subtitleBlock = fitTextBlock(subtitle, 28, 18, 2);
+    context.restore();
+
+    const authorLineHeight = Math.round(authorBlock.fontSize * 0.95);
+    const titleLineHeight = Math.round(titleBlock.fontSize * 1.04);
+    const subtitleLineHeight = Math.round(subtitleBlock.fontSize * 1.15);
+    const authorLastY = authorBlock.lines.length > 1 ? 342 : authorBlock.lines.length ? 326 : 0;
+    const authorStartY = authorBlock.lines.length
+        ? authorLastY - (authorBlock.lines.length - 1) * authorLineHeight
+        : 0;
+    const titleStartY = Math.max(300, authorLastY + 90);
+
+    return {
+        authorLines: authorBlock.lines,
+        authorStartY,
+        authorLineHeight,
+        authorFont: authorBlock.font,
+        titleLines: titleBlock.lines,
+        titleStartY,
+        titleFont: titleBlock.font,
+        titleLineHeight,
+        subtitleLines: subtitleBlock.lines,
+        subtitleStartY: titleStartY + Math.max(1, titleBlock.lines.length) * titleLineHeight + 8,
+        subtitleFont: subtitleBlock.font,
+        subtitleLineHeight
+    };
+}
+
+function drawModernPenguinTemplate(context, scale) {
+    if (!state.isPhotoLoaded) {
+        context.fillStyle = '#303238';
+        context.fillRect(0, 0, config.canvas.width * scale, config.canvas.height * scale);
+    }
+
+    if (penguinLogoImg.complete && penguinLogoImg.naturalWidth > 0) {
+        const logoWidth = 32 * scale;
+        const logoHeight = logoWidth * (300 / 236.087);
+        context.drawImage(
+            penguinLogoImg,
+            (config.canvas.width - 20) * scale - logoWidth,
+            (config.canvas.height - 95) * scale,
+            logoWidth,
+            logoHeight
+        );
+    }
+
+    context.save();
+    context.scale(scale, scale);
+    context.fillStyle = '#FFFFFF';
+    context.textBaseline = 'alphabetic';
+    context.textAlign = 'left';
+    context.font = "13px 'TeXGyreAdventorBold', 'Banner', 'FuturaPT-Heavy', sans-serif";
+    if ('letterSpacing' in context) context.letterSpacing = '4px';
+    context.fillText('MODERN CLASSICS', 24, 741);
+    context.restore();
+}
+
+function drawModernPenguinText(context, scale) {
+    const layout = getModernPenguinLayout(context);
+    context.save();
+    context.scale(scale, scale);
+    context.textAlign = 'left';
+    context.textBaseline = 'alphabetic';
+    context.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    context.shadowBlur = 3;
+    context.shadowOffsetY = 1;
+
+    context.fillStyle = '#FFFFFF';
+    context.font = layout.authorFont;
+    layout.authorLines.forEach((line, index) => {
+        context.fillText(line, 20, layout.authorStartY + index * layout.authorLineHeight);
+    });
+
+    context.fillStyle = '#DCE1E4';
+    context.font = layout.titleFont;
+    layout.titleLines.forEach((line, index) => {
+        context.fillText(line, 22, layout.titleStartY + index * layout.titleLineHeight);
+    });
+
+    context.fillStyle = '#FFFFFF';
+    context.font = layout.subtitleFont;
+    layout.subtitleLines.forEach((line, index) => {
+        context.fillText(line, 24, layout.subtitleStartY + index * layout.subtitleLineHeight);
+    });
+    context.restore();
+}
+
 function drawTemplate(context = ctx.bg, scale = 1, clear = true) {
     if (!context) return;
 
@@ -532,6 +658,8 @@ function drawTemplate(context = ctx.bg, scale = 1, clear = true) {
         drawNYRBFrame(context, scale);
     } else if (state.brand === BRAND_PRINCETON) {
         drawPrincetonTemplate(context, scale);
+    } else if (state.brand === BRAND_PENGUIN && state.penguinStyle === PENGUIN_STYLE_MODERN) {
+        drawModernPenguinTemplate(context, scale);
     } else if (state.brand === BRAND_PENGUIN) {
         context.fillStyle = '#000000';
         context.fillRect(0, Math.round(533 * scale), config.canvas.width * scale, (config.canvas.height - 533) * scale);
@@ -640,6 +768,10 @@ function updateText(context = ctx.main, scale = 1, clear = true) {
             drawPrincetonText(context, scale);
             return;
         }
+        if (state.brand === BRAND_PENGUIN && state.penguinStyle === PENGUIN_STYLE_MODERN) {
+            drawModernPenguinText(context, scale);
+            return;
+        }
 
         const { author, title, subtitle } = getInputValues();
         drawAuthor(author, context, scale);
@@ -730,6 +862,19 @@ function switchBrand(brandName) {
     }
 
     state.authorColor = getBrandConfig().authorColor;
+    if (state.isPhotoLoaded) {
+        fitImageProportionally(state.coverPhoto.naturalWidth, state.coverPhoto.naturalHeight);
+    }
+    updateText();
+}
+
+function setPenguinStyle(style) {
+    if (state.brand !== BRAND_PENGUIN || !['classics', PENGUIN_STYLE_MODERN].includes(style) ||
+        state.penguinStyle === style) return;
+
+    state.penguinStyle = style;
+    updatePenguinStyleUI();
+    drawTemplate();
     if (state.isPhotoLoaded) {
         fitImageProportionally(state.coverPhoto.naturalWidth, state.coverPhoto.naturalHeight);
     }
@@ -834,7 +979,9 @@ function fitImageProportionally(imgWidth, imgHeight) {
     if (imgWidth <= 0 || imgHeight <= 0) return;
 
     const targetWidth = config.canvas.width;
-    const targetPhotoHeight = state.brand === BRAND_NYRB ? config.canvas.height : config.photoArea.height;
+    const usesFullCover = state.brand === BRAND_NYRB ||
+        (state.brand === BRAND_PENGUIN && state.penguinStyle === PENGUIN_STYLE_MODERN);
+    const targetPhotoHeight = usesFullCover ? config.canvas.height : config.photoArea.height;
     const targetPhotoYOffset = config.photoArea.yOffset;
 
     const imageRatio = imgWidth / imgHeight;
@@ -1157,6 +1304,10 @@ function initEventListeners() {
         btn.addEventListener('click', () => switchBrand(btn.dataset.brand));
     });
 
+    elements.penguinStyleButtons.forEach(btn => {
+        btn.addEventListener('click', () => setPenguinStyle(btn.dataset.style));
+    });
+
     elements.colorButtons.forEach(btn => {
         btn.addEventListener('click', () => changeAuthorColor(btn.dataset.color));
     });
@@ -1256,6 +1407,7 @@ function init() {
         downloadButton: document.getElementById('download-button'),
         notification: document.getElementById('notification'),
         brandButtons: document.querySelectorAll('.brand-button'),
+        penguinStyleButtons: document.querySelectorAll('.penguin-style-button'),
         penguinInputs: document.getElementById('penguin-inputs'),
         oxfordInputs: document.getElementById('oxford-inputs'),
         nyrbInputs: document.getElementById('nyrb-inputs'),

@@ -225,6 +225,13 @@
                     <!-- Brand-Specific Inputs -->
                     <section id="penguin-inputs" class="brand-inputs panel" aria-labelledby="penguin-heading">
                         <h2 id="penguin-heading">Penguin details</h2>
+                        <div id="penguin-style-selection" class="penguin-style-selection" role="group"
+                            aria-label="Penguin cover style">
+                            <button class="penguin-style-button active" data-style="classics" type="button"
+                                aria-pressed="true">Penguin Classics</button>
+                            <button class="penguin-style-button" data-style="modern" type="button"
+                                aria-pressed="false">Modern Classics</button>
+                        </div>
                         <div class="input-container">
                             <input type="text" id="penguin_author" placeholder=" ">
                             <label class="input-label" for="penguin_author">Author</label>
@@ -238,11 +245,13 @@
                             <label class="input-label" for="penguin_subtitle">Subtitle (optional)</label>
                         </div>
 
-                        <p>Pick an author color:</p>
-                        <button class="color-button" style="background-color: #C6422C" data-color="#C6422C"
-                            aria-label="Author color red" type="button">Red</button>
-                        <button class="color-button" style="background-color: #D28928" data-color="#D28928"
-                            aria-label="Author color yellow" type="button">Yellow</button>
+                        <div class="penguin-classics-controls">
+                            <p>Pick an author color:</p>
+                            <button class="color-button" style="background-color: #C6422C" data-color="#C6422C"
+                                aria-label="Author color red" type="button">Red</button>
+                            <button class="color-button" style="background-color: #D28928" data-color="#D28928"
+                                aria-label="Author color yellow" type="button">Yellow</button>
+                        </div>
                     </section>
 
                     <section id="oxford-inputs" class="brand-inputs panel" aria-labelledby="oxford-heading">

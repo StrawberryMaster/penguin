@@ -1,3 +1,5 @@
+@import url('https://fontlibrary.org/face/tex-gyre-adventor');
+
 @font-face {
     font-family: 'Banner';
     src: url('../fonts/FuturaPT-Heavy-3GWvQtBU.woff2') format('woff2');
@@ -348,6 +350,49 @@ select {
 .brand-button:focus-visible {
     outline: 3px solid rgba(242, 107, 33, 0.35);
     outline-offset: 2px;
+}
+
+.penguin-style-selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #eef1f4;
+}
+
+.penguin-style-button {
+    min-height: 36px;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.penguin-style-button:hover {
+    color: #222;
+}
+
+.penguin-style-button.active {
+    background: #fff;
+    color: #111;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.penguin-style-button:focus-visible {
+    outline: 2px solid #f26b21;
+    outline-offset: 1px;
+}
+
+.penguin-classics-controls[hidden] {
+    display: none;
 }
 
 /* Color buttons */
