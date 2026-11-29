@@ -304,26 +304,50 @@ select {
 
 /* Brand selection */
 #brand-selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     margin: 10px 0;
 }
 
+#brand-selection h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+}
+
 .brand-button {
-    padding: 10px 20px;
-    margin: 0 5px;
-    border: none;
-    background: #e0e0e0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #333;
     cursor: pointer;
-    border-radius: 4px;
-    transition: background 0.2s;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .brand-button:hover {
-    background: #d0d0d0;
+    border-color: #f26b21;
+    background: #fff7f2;
 }
 
 .brand-button.active {
-    background: #a0a0a0;
+    border-color: #d95612;
+    background: #f26b21;
     color: #fff;
+    box-shadow: 0 2px 5px rgba(217, 86, 18, 0.24);
+}
+
+.brand-button.active:hover {
+    border-color: #c94c0c;
+    background: #e85f17;
+}
+
+.brand-button:focus-visible {
+    outline: 3px solid rgba(242, 107, 33, 0.35);
+    outline-offset: 2px;
 }
 
 /* Color buttons */
